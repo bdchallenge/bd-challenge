@@ -1,0 +1,17 @@
+node_modules/
+dist/
+dev-dist/
+.wrangler/
+*.log
+*.tsbuildinfo
+
+# Variabili locali: nel repo va solo .env.example
+.env
+.env.*
+!.env.example
+.dev.vars
+
+# Catalogo sorgente: 60 MB, non va pubblicato nel repo
+publication.pdf
+worker/config.generated.js
+.wrangler

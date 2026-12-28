@@ -1,7 +1,7 @@
 export interface Category {
   id: string;
   name: string;
-  slug?: string | null;
+  sort_order: number | null;
 }
 
 export interface Product {
@@ -10,14 +10,14 @@ export interface Product {
   category_id: string | null;
   image_url: string | null;
   image_fallback: boolean;
-  description?: string | null;
+  description: string | null;
 }
 
 export interface Game {
   id: string;
   slug: string;
   title: string;
-  description?: string | null;
+  description: string | null;
 }
 
 export interface Question {
@@ -30,5 +30,11 @@ export interface Question {
   hints: unknown;
   difficulty: string | null;
   xp_value: number | null;
-  is_active: boolean;
+}
+
+export interface AppData {
+  categories: Category[];
+  products: Product[];
+  games: Game[];
+  questions: Question[];
 }

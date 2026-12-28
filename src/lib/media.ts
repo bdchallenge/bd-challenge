@@ -1,36 +1,17 @@
 import { STORAGE_BUCKET, supabase } from './supabase';
+import type { Product } from './types';
 
+/** null = mostra il segnaposto senza inviare alcuna richiesta di rete. */
 export function resolveProductImage(
-  imageUrl: string | null,
-  imageFallback: boolean
+  product: Pick<Product, 'image_url' | 'image_fallback'>
 ): string | null {
-  if (imageFallback) return null;
-  if (!imageUrl) return null;
+  const url = product.image_url?.trim();
+  if (product.image_fallback || !url) return null;
+  if (/^https?:\/\//i.test(url)) return url;
 
-  if (imageUrl.startsWith('http://') || imageUrl.startsWith('https://')) {
-    return imageUrl;
-  }
+  // I percorsi che iniziano con "/" sono file serviti dall'app (public/catalog).
+  if (url.startsWith('/')) return url;
 
-  const cleanPath = imageUrl.replace(/^\/+/, '');
-  const { data } = supabase.storage.from(STORAGE_BUCKET).getPublicUrl(cleanPath);
-  return data.publicUrl || null;
-}
-
-export function normalizeHints(hints: unknown): string[] {
-  if (Array.isArray(hints)) {
-    return hints.map((h) => String(h));
-  }
-  if (hints && typeof hints === 'object' && 'items' in hints) {
-    const items = (hints as { items?: unknown }).items;
-    if (Array.isArray(items)) return items.map((h) => String(h));
-  }
-  if (typeof hints === 'string' && hints.trim()) {
-    try {
-      const parsed = JSON.parse(hints);
-      return normalizeHints(parsed);
-    } catch {
-      return [hints];
-    }
-  }
-  return [];
+  const path = url.replace(new RegExp(`^${STORAGE_BUCKET}/`), '');
+  return supabase.storage.from(STORAGE_BUCKET).getPublicUrl(path).data.publicUrl;
 }

@@ -1,12 +1,142 @@
+@import '@fontsource/marcellus/latin-400.css';
+@import '@fontsource-variable/figtree/index.css';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
-  html,
   body {
-    background-color: #ffffff;
-    color: #111827;
-    -webkit-font-smoothing: antialiased;
+    @apply bg-mint font-sans text-ink antialiased;
+    font-synthesis: none;
   }
+  h1, h2, h3 {
+    @apply font-display;
+  }
+  :focus-visible {
+    outline: 2px solid #b8902f;
+    outline-offset: 3px;
+  }
+}
+
+/* --c = colore del gioco, --d = la sua tonalità scura. */
+@layer components {
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-7 py-3 text-base font-semibold text-white transition-colors;
+    background: var(--c, #2f5d50);
+  }
+  .btn:hover:not(:disabled) {
+    background: var(--d, #1f3f36);
+  }
+  .btn-light,
+  .btn-light:hover:not(:disabled) {
+    @apply border border-line bg-white text-ink;
+  }
+  .btn-light:hover:not(:disabled) {
+    border-color: var(--c, #2f5d50);
+  }
+  .tile {
+    @apply rounded-2xl text-white;
+    background: var(--c);
+  }
+  button.tile {
+    transition: background 0.25s, transform 0.25s;
+  }
+  button.tile:hover:not(:disabled) {
+    background: var(--d);
+    transform: translateY(-2px);
+  }
+  .panel {
+    @apply rounded-2xl border border-line bg-white p-5;
+  }
+  .flip {
+    transform-style: preserve-3d;
+    transition: transform 0.45s;
+  }
+  .flip.is-up {
+    transform: rotateY(180deg);
+  }
+  .flip > * {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+  }
+  .flip > .face {
+    transform: rotateY(180deg);
+  }
+  .pop {
+    animation: pop 0.4s ease-out;
+  }
+  .shake {
+    animation: shake 0.35s;
+  }
+  .confetti-layer {
+    @apply pointer-events-none fixed inset-0 z-50 overflow-hidden;
+  }
+  .confetti-layer > span {
+    position: absolute;
+    left: 50%;
+    top: 45%;
+    width: 8px;
+    height: 13px;
+    opacity: 0;
+    animation: burst 3.4s cubic-bezier(0.2, 0.7, 0.4, 1) forwards;
+  }
+  .finish-medal {
+    @apply relative mx-auto flex h-32 w-32 items-center justify-center;
+  }
+  .finish-icon {
+    @apply relative flex h-24 w-24 items-center justify-center rounded-full text-white;
+    background: var(--c, #2f5d50);
+    box-shadow: inset 0 0 0 3px #d4af5a;
+    animation: medal 0.9s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+  }
+  .finish-ring {
+    @apply absolute h-24 w-24 rounded-full border-2 border-gold;
+    animation: ring 1.8s ease-out 0.5s 3 both;
+  }
+  .finish-rays {
+    position: absolute;
+    inset: -56px;
+    background: repeating-conic-gradient(rgb(212 175 90 / 0.3) 0 12deg, transparent 12deg 30deg);
+    -webkit-mask: radial-gradient(closest-side, #000 35%, transparent);
+    mask: radial-gradient(closest-side, #000 35%, transparent);
+    animation: rays 18s linear infinite;
+  }
+  .finish-rise {
+    animation: rise 0.6s ease-out 0.4s both;
+  }
+}
+
+@keyframes pop {
+  0% { transform: scale(0.96); }
+}
+@keyframes shake {
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+@keyframes burst {
+  0% { transform: translate(0, 0) scale(0.4); opacity: 1; }
+  30% { transform: translate(var(--x), var(--y)) rotate(calc(var(--r) / 2)); opacity: 1; animation-timing-function: ease-in; }
+  100% { transform: translate(calc(var(--x) * 1.15), 70vh) rotate(var(--r)); opacity: 0.6; }
+}
+@keyframes medal {
+  0% { transform: translateY(-60px) scale(0.2) rotate(-160deg); opacity: 0; }
+}
+@keyframes ring {
+  0% { transform: scale(1); opacity: 0.9; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+@keyframes rays {
+  to { transform: rotate(360deg); }
+}
+@keyframes rise {
+  0% { transform: translateY(16px); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .confetti-layer, .finish-ring { display: none; }
 }
