@@ -9,11 +9,11 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.ico'],
       manifest: {
-        name: 'AMWAY CHALLENGE',
-        short_name: 'AmwayChallenge',
-        description: 'Piattaforma gamificata per incaricati Amway',
-        theme_color: '#0b132b',
-        background_color: '#0b132b',
+        name: 'BD CHALLENGE',
+        short_name: 'BD Challenge',
+        description: 'Piattaforma gamificata BD CHALLENGE',
+        theme_color: '#2f5d50',
+        background_color: '#ffffff',
         display: 'standalone',
         start_url: '/',
         icons: [
