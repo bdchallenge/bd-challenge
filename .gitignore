@@ -15,3 +15,9 @@ dev-dist/
 publication.pdf
 worker/config.generated.js
 .wrangler
+
+# Copie di sicurezza: contengono nomi ed email
+bd-challenge-copia*.json
+1-contenuti.sql
+2-punti.sql
+dist-prova

@@ -3,6 +3,8 @@ import { Check, Copy, Download, ShieldCheck, ShieldOff, Trash2, X } from 'lucide
 import { encode } from 'uqr';
 import { rpc, type Member } from '../lib/access';
 import type { Inbox } from '../lib/inbox';
+import { AlertsCard } from './AlertsCard';
+import { BackupCard } from './BackupCard';
 
 const LOCAL = /^(localhost|127\.)/.test(window.location.hostname);
 const APP_URL = LOCAL ? 'https://bd-challenge.scrich933.workers.dev' : window.location.origin;
@@ -96,6 +98,8 @@ export function AdminPanel({ me, inbox }: { me: Member; inbox: Inbox }) {
         </section>
       )}
 
+      <AlertsCard />
+
       <InviteCard />
 
       <section className="space-y-3">
@@ -153,6 +157,8 @@ export function AdminPanel({ me, inbox }: { me: Member; inbox: Inbox }) {
           </div>
         ))}
       </section>
+
+      {me.role === 'owner' && <BackupCard />}
     </div>
   );
 }

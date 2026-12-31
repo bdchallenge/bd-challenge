@@ -3,24 +3,28 @@ import { Bell, Crown, Gamepad2, LoaderCircle, ShieldCheck, ShoppingBag, Star, Tr
 import { SignInScreen, WaitingScreen } from './components/AccessScreens';
 import { AdminPanel } from './components/AdminPanel';
 import { Catalog } from './components/Catalog';
-import { GameList } from './components/GameList';
+import { AreaList } from './components/AreaList';
+import { AreaPage } from './components/AreaPage';
 import { LevelTrack } from './components/LevelTrack';
 import { LevelUp } from './components/LevelUp';
 import { Notifications } from './components/Notifications';
 import { PinSetup } from './components/RecoveryPin';
 import { Profile } from './components/Profile';
 import { Ranking } from './components/Ranking';
+import { TrialBar } from './components/TrialBar';
 import { UpdateBanner } from './components/UpdateBanner';
 import { DailyGame } from './games/DailyGame';
 import { GamePlay } from './games/GamePlay';
 import { MemberDuel } from './games/MemberDuel';
 import { useAccess, useRetryOnReconnect, type Member } from './lib/access';
+import { AREAS } from './lib/areas';
 import { loadAppData } from './lib/data';
 import { useInbox, type Inbox } from './lib/inbox';
 import { useProgress, type Progress } from './lib/progress';
 import { navigate, usePath } from './lib/router';
 import { useStats, type Stats } from './lib/stats';
 import { levelFor } from './lib/theme';
+import { TRIAL } from './lib/trial';
 import type { AppData } from './lib/types';
 
 const TABS = [
@@ -31,7 +35,11 @@ const TABS = [
 ];
 const ADMIN_TAB = { path: '/gestione', label: 'Gestione', icon: ShieldCheck };
 
-const isPlaying = (path: string) => path.startsWith('/giochi/') || path.startsWith('/sfide/') || path === '/sfida-del-giorno';
+const isPlaying = (path: string) =>
+  path.startsWith('/giochi/') ||
+  path.startsWith('/sfide/') ||
+  path === '/sfida-del-giorno' ||
+  /^\/categoria\/[^/]+\/[^/]+\/./.test(path);
 
 export default function App() {
   const path = usePath();
@@ -66,7 +74,7 @@ export default function App() {
 
 function MemberApp({ member, path }: { member: Member; path: string }) {
   const isAdmin = member.role !== 'member';
-  const { progress, score, confirmed, synced, award, sync } = useProgress(member.user_id);
+  const { progress, score, confirmed, synced, award, sync } = useProgress(TRIAL ? `prova:${member.user_id}` : member.user_id);
   const { stats, reload: reloadStats } = useStats(confirmed);
   /** Dopo un premio dato dal server: aggiorna punti, serie e medaglie. */
   const onReward = useCallback(async () => {
@@ -90,6 +98,7 @@ function MemberApp({ member, path }: { member: Member; path: string }) {
     void navigator.storage?.persist?.().catch(() => {});
   }, []);
 
+  const [, refreshTrial] = useState(0);
   const tabs = isAdmin ? [...TABS, ADMIN_TAB] : TABS;
 
   return (
@@ -97,6 +106,7 @@ function MemberApp({ member, path }: { member: Member; path: string }) {
       <LevelUp userId={member.user_id} score={score} ready={synced && !isPlaying(path)} />
       <Header name={member.full_name} score={score} notifications={inbox.count} />
       <Main>
+        {TRIAL && !isPlaying(path) && <TrialBar onChange={() => refreshTrial((n) => n + 1)} />}
         {error ? (
           <Failure message={error} onRetry={load} />
         ) : !data ? (
@@ -112,7 +122,7 @@ function MemberApp({ member, path }: { member: Member; path: string }) {
       >
         <div className="mx-auto flex max-w-lg">
           {tabs.map(({ path: tabPath, label, icon: Icon }) => {
-            const active = path === tabPath;
+            const active = path === tabPath || (tabPath === '/' && path.startsWith('/categoria/'));
             return (
               <button
                 key={tabPath}
@@ -249,7 +259,7 @@ interface PageProps {
 }
 
 function Page({ path, member, data, progress, score, inbox, stats, onAward, onSync, onReward }: PageProps) {
-  if (path === '/') return <GameList data={data} progress={progress} stats={stats} />;
+  if (path === '/') return <AreaList data={data} progress={progress} stats={stats} />;
   if (path === '/sfida-del-giorno') {
     return <DailyGame userId={member.user_id} stats={stats} data={data} onDone={onReward} />;
   }
@@ -261,6 +271,22 @@ function Page({ path, member, data, progress, score, inbox, stats, onAward, onSy
   if (path.startsWith('/sfide/')) {
     const id = path.slice('/sfide/'.length);
     return <MemberDuel key={id} id={id} me={member} data={data} inbox={inbox} onReward={onReward} />;
+  }
+
+  const [, section, areaSlug, levelSlug, gameSlug] = path.split('/');
+  const area = section === 'categoria' && AREAS.find((a) => a.slug === areaSlug);
+  if (area) {
+    return (
+      <AreaPage
+        key={area.slug}
+        area={area}
+        levelSlug={levelSlug}
+        gameSlug={gameSlug}
+        data={data}
+        progress={progress}
+        onAward={onAward}
+      />
+    );
   }
 
   const game = data.games.find((g) => path === `/giochi/${encodeURIComponent(g.slug)}`);

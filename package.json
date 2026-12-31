@@ -9,6 +9,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "anteprima": "tsc --noEmit && vite build --mode anteprima",
+    "prova": "node scripts/domande-categorie.mjs && tsc --noEmit && vite build --mode prova && vite preview --outDir dist-prova --port 4173 --strictPort",
+    "ripristina": "node scripts/ripristina.mjs",
     "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {

@@ -51,9 +51,11 @@ export function freshFirst(questions: Question[]): Question[] {
   return shuffle(questions).sort((a, b) => (seen[a.id] ?? 0) - (seen[b.id] ?? 0));
 }
 
-/** Al massimo metà delle domande del gioco: così due partite di fila non si ripetono. */
+const MIN_ROUND = 5;
+
+/** Al massimo metà delle domande del gioco, così due partite di fila non si ripetono; ma almeno 5, se ci sono. */
 export function newRound(questions: Question[], size: number): Question[] {
-  return freshFirst(questions).slice(0, Math.max(1, Math.min(size, Math.floor(questions.length / 2))));
+  return freshFirst(questions).slice(0, Math.min(size, Math.max(MIN_ROUND, Math.floor(questions.length / 2))));
 }
 
 export function normalizeHints(hints: unknown): string[] {

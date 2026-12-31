@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { SESSION_KEY, sessionStore, supabase } from './supabase';
+import { TRIAL } from './trial';
 
 const CACHE_KEY = 'bd-challenge:member';
 const PENDING_POLL_MS = 15000;
@@ -50,8 +51,16 @@ export function describeError(error: { code?: string; message: string }): string
   );
 }
 
+/** Nella versione di prova: letture e accesso funzionano, il resto non deve toccare i dati veri. */
+const TRIAL_ALLOWED = /^(list_|my_|monthly_|export_)|password|recovery_pin/;
+const TRIAL_SILENT = ['finish_daily', 'mark_duel_seen'];
+
 /** Chiama una funzione del database e trasforma gli errori in messaggi leggibili. */
 export async function rpc<T = void>(name: string, args?: Record<string, unknown>): Promise<T> {
+  if (TRIAL && !TRIAL_ALLOWED.test(name)) {
+    if (TRIAL_SILENT.includes(name)) return undefined as T;
+    throw new Error('Funzione ferma nella versione di prova, per non toccare i dati veri.');
+  }
   const { data, error } = await supabase.rpc(name, args);
   if (error) throw new Error(describeError(error));
   return data as T;
@@ -100,6 +109,8 @@ async function forget() {
 
 export async function signOut() {
   pinKnownFor = null;
+  // Dopo l'uscita questo dispositivo non deve più ricevere gli avvisi degli amministratori.
+  await import('./push').then((push) => push.disablePush()).catch(() => {});
   await supabase.auth.signOut({ scope: 'local' });
   await forget();
 }

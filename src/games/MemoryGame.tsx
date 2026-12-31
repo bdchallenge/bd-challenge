@@ -23,7 +23,9 @@ export function MemoryGame({ game, data, onAward }: GameProps) {
       const product = data.products.find((p) => p.id === question.product_id);
       return product && product.image_url && !product.image_fallback ? [{ question, product }] : [];
     });
-    const chosen = pairs.slice(0, PAIRS);
+    // Un prodotto una volta sola: due coppie con la stessa foto sarebbero indistinguibili.
+    const unique = pairs.filter((p, i) => pairs.findIndex((other) => other.product.id === p.product.id) === i);
+    const chosen = unique.slice(0, PAIRS);
     return shuffle(chosen.flatMap((p) => ['a', 'b'].map((side) => ({ ...p, key: p.question.id + side }))));
   };
 

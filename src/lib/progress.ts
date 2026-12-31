@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { rpc } from './access';
+import { TRIAL } from './trial';
 
 const LEGACY_KEY = 'bd-challenge:progress';
 const SYNC_DELAY_MS = 1500;
@@ -78,6 +79,10 @@ export function useProgress(userId: string) {
   );
 
   const send = useCallback(async () => {
+    if (TRIAL) {
+      setSynced(true);
+      return;
+    }
     try {
       const { pending, batch } = ref.current;
       if (!batch && pending.solved.length > 0) {

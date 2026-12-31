@@ -11,6 +11,8 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
+    // Avvisi agli amministratori (worker/push.js).
+    "run_worker_first": ["/api/*"],
     "not_found_handling": "single-page-application"
   }
 }

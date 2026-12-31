@@ -6,6 +6,11 @@ export function navigate(path: string) {
   window.scrollTo(0, 0);
 }
 
+/** Dove si torna uscendo da un gioco: la sua categoria oppure la home. */
+export function exitPath(): string {
+  return /^\/categoria\/[^/]+\/[^/]+(?=\/)/.exec(window.location.pathname)?.[0] ?? '/';
+}
+
 export function usePath(): string {
   const [path, setPath] = useState(window.location.pathname);
   useEffect(() => {

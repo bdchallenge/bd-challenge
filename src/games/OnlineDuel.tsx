@@ -9,12 +9,15 @@ import { DuelBadge, DuelScore } from './DuelScore';
 import { pickDuelQuestions } from '../lib/duels';
 
 interface OnlineDuelProps {
+  /** Domande da cui pesca chi crea la sfida. */
   data: AppData;
+  /** Chi entra con un codice può trovarsi in un'altra categoria. */
+  allData: AppData;
   player: DuelPlayer;
   onLeave: () => void;
 }
 
-export function OnlineDuel({ data, player, onLeave }: OnlineDuelProps) {
+export function OnlineDuel({ data, allData, player, onLeave }: OnlineDuelProps) {
   const pickQuestions = () => pickDuelQuestions(data);
   const [initial] = useState(() =>
     player.role === 'host' && player.questions.length === 0 ? { ...player, questions: pickQuestions() } : player
@@ -37,10 +40,10 @@ export function OnlineDuel({ data, player, onLeave }: OnlineDuelProps) {
   const answerKey = useMemo(
     () =>
       questions.map(({ id }) => {
-        const question = data.questions.find((q) => q.id === id);
-        return question ? { question, answer: buildQuiz(question, data)?.answer ?? '' } : null;
+        const question = allData.questions.find((q) => q.id === id);
+        return question ? { question, answer: buildQuiz(question, allData)?.answer ?? '' } : null;
       }),
-    [questions, data]
+    [questions, allData]
   );
   const current = answerKey[index];
   const currentId = current?.question.id;

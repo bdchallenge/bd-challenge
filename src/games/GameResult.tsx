@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { House, RotateCcw, type LucideIcon } from 'lucide-react';
 import { Confetti, Medal } from '../components/Celebration';
-import { navigate } from '../lib/router';
+import { exitPath, navigate } from '../lib/router';
 
 interface GameResultProps {
   icon: LucideIcon;
@@ -29,7 +29,7 @@ export function GameResult({ icon, title, celebrate, children, onRestart, action
             <RotateCcw className="h-5 w-5" aria-hidden /> Gioca di nuovo
           </button>
         )}
-        <button type="button" className="btn btn-light" onClick={() => navigate('/')}>
+        <button type="button" className="btn btn-light" onClick={() => navigate(exitPath())}>
           <House className="h-5 w-5" aria-hidden /> Tutti i giochi
         </button>
       </div>

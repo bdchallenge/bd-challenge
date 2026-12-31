@@ -28,7 +28,7 @@ export default defineConfig(({ command, mode }) => {
   }
 
   return {
-    build: { outDir: 'dist', emptyOutDir: true },
+    build: { outDir: mode === 'prova' ? 'dist-prova' : 'dist', emptyOutDir: true },
     plugins: [
       react(),
       {
@@ -47,7 +47,7 @@ export default defineConfig(({ command, mode }) => {
         // Mai ricaricare da soli: interromperebbe una partita (vedi UpdateBanner).
         registerType: 'prompt',
         // Anteprima sul computer (npm run anteprima): elimina la copia salvata, così si vede sempre l'ultima versione.
-        selfDestroying: mode === 'anteprima',
+        selfDestroying: mode === 'anteprima' || mode === 'prova',
         manifest: {
           id: '/',
           name: 'BD CHALLENGE',
@@ -66,6 +66,7 @@ export default defineConfig(({ command, mode }) => {
           ]
         },
         workbox: {
+          importScripts: ['/push.js'],
           cleanupOutdatedCaches: true,
           globPatterns: ['**/*.{js,css,html,woff2,webp}'],
           navigateFallback: '/index.html',

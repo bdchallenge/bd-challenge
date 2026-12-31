@@ -37,6 +37,7 @@ export function DuelGame(props: GameProps) {
       <OnlineDuel
         key={player.id}
         data={props.data}
+        allData={props.allData ?? props.data}
         player={player}
         onLeave={() => {
           clearSavedPlayer();

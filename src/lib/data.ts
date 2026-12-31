@@ -1,5 +1,24 @@
 import { supabase } from './supabase';
-import type { AppData } from './types';
+import { withTrialQuestions } from './trial';
+import type { AppData, Question } from './types';
+
+/** Supabase restituisce al massimo 1000 righe per richiesta, senza avvisare. */
+const PAGE = 1000;
+
+async function loadQuestions(): Promise<{ data: Question[] | null; error: { message: string } | null }> {
+  const all: Question[] = [];
+  for (;;) {
+    const { data, error } = await supabase
+      .from('questions')
+      .select('id,game_id,category_id,product_id,prompt,explanation,hints,difficulty,xp_value')
+      .eq('is_active', true)
+      .order('id')
+      .range(all.length, all.length + PAGE - 1);
+    if (error) return { data: null, error };
+    all.push(...data);
+    if (data.length < PAGE) return { data: all, error: null };
+  }
+}
 
 // Colonne esplicite: devono coincidere con i GRANT in supabase/members_access.sql.
 export async function loadAppData(): Promise<AppData> {
@@ -10,11 +29,7 @@ export async function loadAppData(): Promise<AppData> {
       .select('id,name,category_id,image_url,image_fallback,description')
       .order('name'),
     supabase.from('games').select('id,slug,title,description').eq('is_active', true).order('title'),
-    supabase
-      .from('questions')
-      .select('id,game_id,category_id,product_id,prompt,explanation,hints,difficulty,xp_value')
-      .eq('is_active', true)
-      .order('id')
+    loadQuestions()
   ]);
 
   const results = { categories, products, games, questions };
@@ -24,10 +39,12 @@ export async function loadAppData(): Promise<AppData> {
     if (!data?.length) throw new Error(`${table}: nessuna riga leggibile`);
   }
 
-  return {
+  const loaded: AppData = {
     categories: categories.data ?? [],
     products: products.data ?? [],
     games: games.data ?? [],
     questions: questions.data ?? []
   };
+  // Confronto scritto qui per intero: così la build normale non contiene il file di prova.
+  return import.meta.env.MODE === 'prova' ? withTrialQuestions(loaded) : loaded;
 }
